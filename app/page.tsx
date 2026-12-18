@@ -1,535 +1,459 @@
-'use client';
-
-import React, { useState, useEffect } from 'react';
-import { Phone, MessageCircle, Star, Car, Sparkles, Shield, Clock, MapPin, Zap, Wrench } from 'lucide-react';
 import Image from 'next/image';
+import Link from 'next/link';
+import { ArrowRight, ArrowUpRight, MapPin, MessageSquare, Phone, Star } from 'lucide-react';
+import Nav from './components/Nav';
+import Footer from './components/Footer';
+import Faq from './components/Faq';
+import Reveal from './components/Reveal';
+import BeforeAfterSlider from './components/BeforeAfterSlider';
+import { GoogleRating, ProcessSteps, SectionHeading } from './components/Sections';
+import {
+  IMG,
+  IMG_EXT,
+  IMG_INT,
+  beforeAfter,
+  coatingPackages,
+  reviews,
+  serviceAreas,
+  site,
+} from '@/lib/site';
 
-interface Service {
-  id: number;
-  picture: string;
-  name: string;
-  prices: {
-    coupe: string;
-    twoRow: string;
-    threeRow: string;
-  };
-  description: string;
-  features: string[];
-  icon: React.ReactElement;
-}
+const services = [
+  {
+    href: '/car-detailing',
+    name: 'Mobile Detailing',
+    body: 'Interior, exterior, and full-service packages, done at your home or office.',
+    from: 'From $150',
+    image: '/interior_detail.png',
+    alt: 'Freshly detailed cream leather interior',
+  },
+  {
+    href: '/paint-correction',
+    name: 'Paint Correction',
+    body: 'Machine polishing that removes swirls, scratches, water spots, and oxidation.',
+    from: 'From $200',
+    image: `${IMG}/two_stage_paint_correction.jpg`,
+    alt: 'Machine polishing a hood during paint correction',
+  },
+  {
+    href: '/ceramic-coating',
+    name: 'Ceramic Coating',
+    body: 'Long-lasting hydrophobic protection for your paint, in 3, 5, and 10-year options.',
+    from: `From ${coatingPackages[0].price}`,
+    image: `${IMG}/ceramic_coating_10_year.webp`,
+    alt: 'Applying ceramic coating to a blue hood',
+  },
+];
 
-interface AddOn {
-  id: number;
-  picture: string;
-  name: string;
-  price: string;
-  description: string;
-}
+const facts = [
+  { value: '5.0', label: 'Google rating' },
+  { value: '100%', label: 'Mobile service' },
+  { value: '4–6 hrs', label: 'Typical full detail' },
+  { value: '$150', label: 'Details start at' },
+];
 
-interface Review {
-  id: string;
-  image: string;
-  alt: string;
-}
+const steps = [
+  {
+    title: 'Call or text us',
+    body: 'Give us a call, or text your year, make, and model with a photo of your car. We reply within a few hours.',
+  },
+  {
+    title: 'We come to you',
+    body: 'We’re 100% mobile and detail at your home or office. All we need is water and power nearby.',
+  },
+  {
+    title: 'Drive it like new',
+    body: 'A full interior and exterior detail takes 4–6 hours. Just remove important personal items beforehand and we handle the rest.',
+  },
+];
 
-export default function Home(): React.ReactElement {
-  const [reviews, setReviews] = useState<Review[]>([]);
-  const [loading, setLoading] = useState(true);
+const featuredGallery = [
+  { src: `${IMG_EXT}/blacksupra.png`, alt: 'Black Toyota Supra after an exterior detail' },
+  { src: `${IMG_EXT}/Screenshot_2026-05-25_at_9.43.59_PM.png`, alt: 'Red Tesla after an exterior detail' },
+  { src: `${IMG_INT}/Screenshot_2026-05-25_at_9.57.40_PM.png`, alt: 'Detailed SUV interior' },
+  { src: `${IMG_EXT}/bmw.png`, alt: 'Blue BMW sedan after an exterior detail' },
+];
 
-  // Load review screenshots from public folder
-  useEffect(() => {
-    const reviewScreenshots = [
-      {
-        id: '1',
-        image: '/billyreview.png',
-        alt: 'Review from Billy'
-      },
-      {
-        id: '2',
-        image: '/dogpoop_review.png',
-        alt: 'Review screenshot'
-      },
-      {
-        id: '3',
-        image: '/jasonreview.png',
-        alt: 'Review from Jason'
-      },
-      {
-        id: '4',
-        image: '/jenreview.png',
-        alt: 'Review from Jen'
-      },
-      {
-        id: '5',
-        image: '/kathleenreview.png',
-        alt: 'Review from Kathleen'
-      },
-      {
-        id: '6',
-        image: '/rachelreview.png',
-        alt: 'Review from Rachel'
-      }
-    ];
-    setReviews(reviewScreenshots);
-    setLoading(false);
-  }, []);
+const faqs = [
+  {
+    q: 'How much does detailing cost?',
+    a: 'An interior detail starts at $200, exterior at $150, and the full package starts at $250. Paint correction starts at $200, and ceramic coating starts at $500.',
+  },
+  {
+    q: 'Do you come to my home or office?',
+    a: 'Yes, we are 100% mobile. We just need water and power nearby.',
+  },
+  {
+    q: 'How long does a detail take?',
+    a: 'A full interior + exterior package takes 4–6 hours. Paint correction and ceramic coating services take longer and will be discussed during booking.',
+  },
+  {
+    q: 'What products do you use?',
+    a: 'We use a mix of professional-grade products from CarPro, Koch Chemie, Adam’s Polishes, Griot’s Garage, and P&S.',
+  },
+  {
+    q: 'Do I need to prepare my car?',
+    a: 'Just remove important personal items from the interior. Trash is okay to leave.',
+  },
+  {
+    q: 'How do I book an appointment?',
+    a: `Call or text us at ${site.phoneDisplay}. We’ll get back to you within a few hours.`,
+  },
+  {
+    q: 'What’s the difference between paint correction and ceramic coating?',
+    a: 'Paint correction removes existing defects like swirls and light scratches using polishing compounds. Ceramic coating is a protective layer applied after paint correction that bonds to the paint and provides hydrophobic, UV, and chemical protection for years.',
+  },
+];
 
-  const services: Service[] = [
-    {
-      id: 1,
-      name: "Interior Detail Package",
-      picture: "/interior_detail.png",
-      prices: {
-        coupe: "$199.99",
-        twoRow: "$224.99",
-        threeRow: "$249.99"
-      },
-      description: "Complete interior deep clean and protection",
-      features: [
-        "Full spotless vacuum",
-        "Complete disinfection of all surfaces",
-        "Stain removal on carpets, floor mats, seats, plastics",
-        "Leather conditioner",
-        "Pet hair removal"
-      ],
-      icon: <Car className="w-6 h-6" />
-    },
-    {
-      id: 2,
-      name: "Exterior Detail Package",
-      picture: "/exterior_detail.png",
-      prices: {
-        coupe: "$149.99",
-        twoRow: "$174.99",
-        threeRow: "$199.99"
-      },
-      description: "Professional exterior wash and protection",
-      features: [
-        "Professional hand wash and dry",
-        "Clay mitt entire exterior",
-        "Streak-free windows",
-        "Wheels & tire shine",
-        "Ceramic wax protection"
-      ],
-      icon: <Sparkles className="w-6 h-6" />
-    },
-    {
-      id: 3,
-      name: "Full Interior + Exterior Package",
-      picture: "/full_interior_exterior_detail.png",
-      prices: {
-        coupe: "$249.99",
-        twoRow: "$299.99",
-        threeRow: "$349.99"
-      },
-      description: "Complete interior and exterior detailing service",
-      features: [
-        "Everything from both packages",
-        "Best value for complete car care",
-        "Professional-grade results inside and out",
-        "Comprehensive vehicle transformation"
-      ],
-      icon: <Shield className="w-6 h-6" />
-    }
-  ];
-
-  const addOns: AddOn[] = [
-    {
-      id: 1,
-      picture: "/engine_bay_detailing.png",
-      name: "Engine Bay Detail",
-      price: "$40",
-      description: "Professional engine compartment cleaning and detailing"
-    },
-    {
-      id: 2,
-      picture: "/headlight-restoration.png",
-      name: "Headlight Restoration",
-      price: "$50",
-      description: "Restore clarity and brightness to both foggy headlights"
-    },
-    {
-      id: 3,
-      picture: "/black-trim-restoration.png",
-      name: "Black Trim Restoration",
-      price: "$50",
-      description: "Restore faded plastic trim to like-new condition"
-    },
-    {
-      id: 4,
-      picture: "/full_interior_shampoo.png",
-      name: "Heavy Interior Stain Removal w/ Shampoo",
-      price: "$100",
-      description: "Deep shampoo treatment on floor mats and seats for stubborn stains"
-    },
-    {
-      id: 5,
-      picture: "/1-step-paint-correction.png",
-      name: "One-Step Paint Correction",
-      price: "$150",
-      description: "Clay bar decontamination + orbital buffer compound for lighter scratches & imperfections"
-    },
-    {
-      id: 6,
-      picture: "/two-step-paint-correction.png",
-      name: "Two-Step Paint Correction",
-      price: "$200",
-      description: "Everything in one-step correction + orbital buffer polish & wax for a showroom shine"
-    }
-  ];
-
-  const handleCall = (): void => {
-    if (typeof window !== 'undefined') {
-      window.open('tel:408-529-7443', '_self');
-    }
-  };
-
-  const handleText = (): void => {
-    if (typeof window !== 'undefined') {
-      window.open('sms:408-529-7443', '_self');
-    }
-  };
-
-  const scrollToServices = (): void => {
-    const servicesSection = document.getElementById('services');
-    if (servicesSection) {
-      servicesSection.scrollIntoView({ behavior: 'smooth' });
-    }
-  };
-
-
+export default function Home() {
   return (
     <div className="min-h-screen bg-background">
-      {/* Navigation */}
-      <nav className="bg-card border-b border-border fixed w-full top-0 z-50">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center h-20">
-            <div className="flex items-center">
-              <Image 
-                src="/robinsons_mobile_detailing_logo.png" 
-                alt="Robinson's Mobile Detailing Logo" 
-                width={75} 
-                height={75} 
-                className="mr-3"
-              />
-              <span className="text-lg font-semibold text-foreground hidden sm:inline">Robinson's Mobile Detailing</span>
-            </div>
-            <div className="flex items-center space-x-4">
-              <button
-                onClick={scrollToServices}
-                className="text-sm text-foreground hover:text-primary transition-colors cursor-pointer"
-              >
-                Services
-              </button>
-              <button
-                onClick={handleCall}
-                className="bg-primary text-primary-foreground px-4 py-2 rounded-md hover:bg-primary/90 transition-colors flex items-center space-x-2 text-sm"
-              >
-                <Phone className="w-4 h-4" />
-                <span>Call Now</span>
-              </button>
-            </div>
-          </div>
-        </div>
-      </nav>
+      <Nav />
 
-      {/* Hero Section */}
-      <div className="pt-28 bg-gradient-to-b from-primary/10 to-background">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <div className="mb-8">
-            <div className="flex justify-center mb-6">
-              <div className="p-3 rounded-lg">
-                <Image 
-                  src="/robinsons_mobile_detailing_logo.png" 
-                  alt="Robinson's Mobile Detailing Logo" 
-                  width={150} 
-                  height={150} 
-                />
+      <main>
+        {/* ── Hero ── */}
+        <section className="relative isolate flex min-h-[100svh] flex-col justify-end overflow-hidden">
+          <Image
+            src={`${IMG}/lambo_soap_wash.jpg`}
+            alt=""
+            fill
+            priority
+            sizes="100vw"
+            className="-z-20 object-cover object-[62%_center]"
+          />
+          <div className="absolute inset-0 -z-10 bg-gradient-to-r from-background via-background/75 to-background/20" />
+          <div className="absolute inset-0 -z-10 bg-gradient-to-t from-background via-background/20 to-background/60" />
+
+          <div className="container-site pt-32 pb-10 sm:pb-14">
+            <div className="max-w-6xl">
+              <h1>
+                <span className="eyebrow rise mb-6 sm:mb-8">
+                  Bay Area mobile detailing · Ceramic coating · Paint correction
+                </span>
+                <span className="display-hero rise block" style={{ animationDelay: '80ms' }}>
+                  Showroom finish.
+                  <br />
+                  Right in <span className="text-primary">your driveway.</span>
+                </span>
+              </h1>
+              <p className="lead rise mt-7 max-w-xl text-pretty" style={{ animationDelay: '160ms' }}>
+                Interior and exterior detailing, paint correction, and ceramic coating across San
+                Jose and the Bay Area. We come to your home or office, so you never have to drop
+                your car off.
+              </p>
+              <div
+                className="rise mt-9 flex flex-col gap-3 sm:flex-row"
+                style={{ animationDelay: '240ms' }}
+              >
+                <a href={site.phoneHref} className="btn btn-primary">
+                  <Phone size={15} />
+                  Call {site.phoneDisplay}
+                </a>
+                <a href={site.smsHref} className="btn btn-outline bg-background/30 backdrop-blur-sm">
+                  <MessageSquare size={15} />
+                  Text us
+                </a>
               </div>
+              <GoogleRating className="rise mt-8" />
             </div>
-            <h1 className="text-4xl md:text-5xl font-bold text-foreground mb-4">
-              Robinson's Mobile Detailing
-            </h1>
-            <p className="text-lg text-muted-foreground mb-4 max-w-4xl mx-auto text-left">
-              I started Robinson’s Mobile Detailing in high school to help support my family. What began as a small way to contribute grew into a business built on hard work, trust, and genuine care for every customer. Now, as I begin college in fall 2026, I’m proud to continue that journey.
-            </p>
-            <p className="text-lg text-muted-foreground mb-8 max-w-4xl mx-auto text-left">
-              At Robinson’s Mobile Detailing, we treat every vehicle like it has a story worth caring for. From interior to exterior, we take pride in bringing cars back to their best. Call or text us today and experience the difference quality car care can make.
-            </p>
-          </div>
 
-          <div className="flex flex-col sm:flex-row gap-4 justify-center items-center mb-12">
-            <button
-              onClick={handleCall}
-              className="bg-primary text-primary-foreground px-6 py-3 rounded-md font-medium hover:bg-primary/90 transition-colors flex items-center space-x-2"
-            >
-              <Phone className="w-4 h-4" />
-              <span>Call (408) 529-7443</span>
-            </button>
-            <button
-              onClick={handleText}
-              className="bg-secondary text-secondary-foreground px-6 py-3 rounded-md font-medium hover:bg-secondary/90 transition-colors flex items-center space-x-2"
-            >
-              <MessageCircle className="w-4 h-4" />
-              <span>Text Us</span>
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {/* Google Reviews Section */}
-      <div className="py-4 bg-muted/30">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          
-          <div className="text-center mb-6">
-            <h2 className="text-3xl font-bold text-foreground mb-4">
-              What Our Customers Say
-            </h2>
-            <div className="text-center">
-            <div className="inline-flex items-center space-x-2 bg-primary/10 text-primary px-4 py-2 rounded-full">
-              <Star className="w-4 h-4 fill-current" />
-              <span className="font-medium">5.0 Average Rating</span>
-            </div>
-          </div>
-          </div>
-
-          {loading ? (
-            <div className="flex justify-center items-center py-12">
-              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {reviews.map((review) => (
+            <dl className="rise mt-12 grid grid-cols-2 border-t border-border sm:mt-16 lg:grid-cols-4">
+              {facts.map((fact, i) => (
                 <div
-                  key={review.id}
-                  className="bg-card border border-border rounded-lg overflow-hidden hover:shadow-md transition-shadow"
+                  key={fact.label}
+                  className={[
+                    'flex flex-col-reverse gap-1 border-border py-5 sm:py-6',
+                    i % 2 === 1 ? 'border-l pl-5 sm:pl-8' : '',
+                    i >= 2 ? 'border-t lg:border-t-0' : '',
+                    i === 2 ? 'lg:border-l lg:pl-8' : '',
+                  ].join(' ')}
                 >
-                  <div className="relative w-full">
-                    <Image
-                      src={review.image}
-                      alt={review.alt}
-                      width={400}
-                      height={600}
-                      className="w-full h-auto object-contain"
-                      unoptimized
-                    />
-                  </div>
+                  <dt className="label">{fact.label}</dt>
+                  <dd className="display text-3xl sm:text-4xl">{fact.value}</dd>
                 </div>
               ))}
-            </div>
-          )}
-        </div>
-      </div>
-
-      {/* Services Section */}
-      <div id="services" className="bg-background">
-        <div className="max-w-6xl mx-auto px-4 py-12 sm:px-6 lg:px-8">
-          <div className="text-center mb-6">
-            <h2 className="text-3xl font-bold text-foreground mb-4">
-              Our Services
-            </h2>
+            </dl>
           </div>
+        </section>
 
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-16">
-            {services.map((service, index) => (
-              <div
-                key={service.id}
-                className="bg-card border border-border rounded-lg p-6 hover:shadow-md transition-shadow"
-              >
-                {index === 2 && (
-                  <div className="mb-4">
-                    <span className="bg-accent text-accent-foreground px-3 py-1 rounded-full text-sm font-medium">
-                      Best Value
-                    </span>
-                  </div>
-                )}
-                
-                {service.picture && (
-                  <div className="mb-4">
+        {/* ── Products strip ── */}
+        <section aria-label="Products we use" className="border-y border-border bg-surface">
+          <div className="container-site flex flex-col gap-4 py-6 lg:flex-row lg:items-center lg:gap-12">
+            <p className="label shrink-0">Professional-grade products from</p>
+            <ul className="flex flex-wrap items-center gap-x-8 gap-y-2 lg:flex-1 lg:justify-between">
+              {site.productBrands.map((brand) => (
+                <li key={brand} className="display text-xl text-foreground/70 sm:text-2xl">
+                  {brand}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        {/* ── Services ── */}
+        <section className="section" id="services">
+          <div className="container-site">
+            <SectionHeading eyebrow="What we do" title="Three services. One standard.">
+              Every job is done on site with the same care, whether it’s a daily driver or a
+              weekend car.
+            </SectionHeading>
+
+            <div className="mt-14 grid grid-cols-1 gap-5 md:grid-cols-3 lg:mt-16 lg:gap-6">
+              {services.map((service, i) => (
+                <Reveal key={service.href} delay={i * 90}>
+                  <Link
+                    href={service.href}
+                    className="group panel flex h-full flex-col overflow-hidden transition-colors duration-300 hover:border-primary/60"
+                  >
+                    <div className="relative aspect-[4/3] overflow-hidden md:aspect-[4/5]">
+                      <Image
+                        src={service.image}
+                        alt={service.alt}
+                        fill
+                        sizes="(max-width: 768px) 100vw, 33vw"
+                        className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-card via-card/10 to-transparent" />
+                      <span className="absolute top-5 left-5 text-xs font-semibold tracking-[0.2em] text-white/80">
+                        0{i + 1}
+                      </span>
+                      <span className="absolute top-4 right-4 bg-primary px-3 py-1.5 text-[0.6875rem] font-semibold tracking-[0.14em] text-primary-foreground uppercase">
+                        {service.from}
+                      </span>
+                    </div>
+                    <div className="flex flex-1 flex-col px-6 pt-2 pb-7 sm:px-7">
+                      <h3 className="display-card">{service.name}</h3>
+                      <p className="mt-3 flex-1 text-sm leading-relaxed text-muted-foreground">
+                        {service.body}
+                      </p>
+                      <span className="link-arrow mt-7">
+                        View packages
+                        <ArrowRight size={15} />
+                      </span>
+                    </div>
+                  </Link>
+                </Reveal>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* ── Before / After ── */}
+        <section className="section border-t border-border bg-surface" id="results">
+          <div className="container-site">
+            <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
+              <SectionHeading eyebrow="Before & after" title="The proof is in the results.">
+                Real cars from real Bay Area driveways. Drag the handle to compare.
+              </SectionHeading>
+              <Reveal>
+                <Link href="/results" className="link-arrow">
+                  See all results
+                  <ArrowRight size={15} />
+                </Link>
+              </Reveal>
+            </div>
+
+            <div className="mt-14 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:mt-16 lg:grid-cols-3 lg:gap-6">
+              {beforeAfter.slice(0, 3).map((pair, i) => (
+                <Reveal key={pair.before} delay={i * 90} className={i === 2 ? 'sm:hidden lg:block' : ''}>
+                  <BeforeAfterSlider
+                    beforeSrc={pair.before}
+                    afterSrc={pair.after}
+                    beforeAlt={`Before: ${pair.label}`}
+                    afterAlt={`After: ${pair.label}`}
+                    aspectClass={pair.aspect}
+                    initialPos={pair.initialPos}
+                  />
+                </Reveal>
+              ))}
+            </div>
+
+            <div className="mt-5 grid grid-cols-2 gap-5 lg:mt-6 lg:grid-cols-4 lg:gap-6">
+              {featuredGallery.map((photo, i) => (
+                <Reveal key={photo.src} delay={i * 70}>
+                  <div className="relative aspect-[4/3] overflow-hidden rounded-[3px] border border-border bg-card">
                     <Image
-                      src={service.picture}
-                      alt={service.name}
-                      width={400}
-                      height={250}
-                      className="w-full h-48 object-cover rounded-lg"
+                      src={photo.src}
+                      alt={photo.alt}
+                      fill
+                      sizes="(max-width: 1024px) 50vw, 25vw"
+                      className="object-cover"
                     />
                   </div>
-                )}
-                
-                <div className="mb-6">
-                  <div className="flex items-center mb-4">
-                    <div className="bg-primary/10 rounded-lg p-2 mr-3">
-                      {service.icon}
-                    </div>
-                    <div>
-                      <h3 className="text-xl font-semibold text-foreground">{service.name}</h3>
-                      <p className="text-sm text-muted-foreground">{service.description}</p>
-                    </div>
-                  </div>
-                  
-                  {/* Vehicle Type Pricing */}
-                  <div className="space-y-2 mb-6">
-                    <div className="flex justify-between items-center py-2 border-b border-border">
-                      <span className="text-sm text-muted-foreground">Coupe/Sedan</span>
-                      <span className="font-semibold text-foreground">{service.prices.coupe}</span>
-                    </div>
-                    <div className="flex justify-between items-center py-2 border-b border-border">
-                      <span className="text-sm text-muted-foreground">2 Row SUV/Truck</span>
-                      <span className="font-semibold text-foreground">{service.prices.twoRow}</span>
-                    </div>
-                    <div className="flex justify-between items-center py-2">
-                      <span className="text-sm text-muted-foreground">3 Row SUV/Minivan</span>
-                      <span className="font-semibold text-foreground">{service.prices.threeRow}</span>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="mb-6">
-                  <h4 className="font-medium text-foreground mb-3">Includes:</h4>
-                  <ul className="space-y-2">
-                    {service.features.map((feature, featureIndex) => (
-                      <li key={featureIndex} className="flex items-start space-x-2">
-                        <div className="w-1.5 h-1.5 rounded-full mt-2 flex-shrink-0 bg-primary"></div>
-                        <span className="text-sm text-muted-foreground">{feature}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                <button
-                  onClick={handleCall}
-                  className="w-full bg-primary text-primary-foreground py-2 px-4 rounded-md font-medium hover:bg-primary/90 transition-colors text-sm"
-                >
-                  Book Now - Call/Text
-                </button>
-              </div>
-            ))}
+                </Reveal>
+              ))}
+            </div>
           </div>
+        </section>
 
-          {/* Add-Ons Section */}
-          <div className="bg-muted/30 rounded-lg p-8 border border-border">
-            <div className="text-center mb-8">
-              <div className="flex justify-center mb-4">
-                <div className="p-2 bg-primary rounded-lg">
-                  <Zap className="w-6 h-6 text-primary-foreground" />
-                </div>
-              </div>
-              <h3 className="text-2xl font-bold text-foreground mb-2">
-                Premium Add-Ons
-              </h3>
+        {/* ── How it works ── */}
+        <section className="section border-t border-border">
+          <div className="container-site">
+            <SectionHeading eyebrow="How it works" title="Simple to book. Done at your door." />
+            <div className="mt-14 lg:mt-16">
+              <ProcessSteps steps={steps} />
+            </div>
+          </div>
+        </section>
+
+        {/* ── Reviews ── */}
+        <section className="section border-t border-border bg-surface" id="reviews">
+          <div className="container-site">
+            <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
+              <SectionHeading eyebrow="Reviews" title="What our customers say." />
+              <Reveal>
+                <GoogleRating />
+              </Reveal>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
-              {addOns.map((addOn, index) => (
-                <div
-                  key={addOn.id}
-                  className="bg-card rounded-lg p-4 border border-border hover:shadow-sm transition-shadow"
-                >
-                  {addOn.picture && (
-                    <div className="mb-3">
+            <div className="mt-14 grid grid-cols-1 gap-5 md:grid-cols-2 lg:mt-16 lg:grid-cols-3 lg:gap-6">
+              {reviews.map((review, i) => (
+                <Reveal key={review.name} delay={(i % 3) * 90}>
+                  <figure className="panel flex h-full flex-col p-7 sm:p-8">
+                    <div className="mb-6 flex items-center justify-between">
+                      <span className="flex gap-1 text-primary" aria-label="5 out of 5 stars">
+                        {[...Array(5)].map((_, s) => (
+                          <Star key={s} size={15} fill="currentColor" aria-hidden />
+                        ))}
+                      </span>
                       <Image
-                        src={addOn.picture}
-                        alt={addOn.name}
-                        width={300}
-                        height={200}
-                        className="w-full h-32 object-cover rounded-lg"
+                        src="/google_logo.png"
+                        alt="Posted on Google"
+                        width={20}
+                        height={20}
+                        unoptimized
                       />
                     </div>
-                  )}
-                  <div className="flex justify-between items-start mb-3">
-                    <h4 className="font-medium text-foreground flex-1 pr-3 text-sm">
-                      {addOn.name}
-                    </h4>
-                    <span className="font-semibold text-primary text-sm bg-primary/10 px-2 py-1 rounded flex-shrink-0">
-                      {addOn.price}
-                    </span>
-                  </div>
-                  <p className="text-xs text-muted-foreground leading-relaxed">
-                    {addOn.description}
-                  </p>
-                </div>
+                    <blockquote className="flex-1 text-[0.9375rem] leading-relaxed text-foreground/90">
+                      “{review.text}”
+                    </blockquote>
+                    <figcaption className="mt-7 border-t border-border pt-5">
+                      <p className="font-semibold">{review.name}</p>
+                      <p className="mt-1 text-xs text-subtle-foreground">
+                        {review.context ?? 'Google review'}
+                      </p>
+                    </figcaption>
+                  </figure>
+                </Reveal>
               ))}
             </div>
 
-            {/* Mobile Service Highlight */}
-            <div className="bg-primary rounded-lg p-6 text-primary-foreground">
-              <div className="text-center">
-                <div className="flex justify-center mb-4">
-                  <div className="p-2 bg-white/20 rounded-lg">
-                    <MapPin className="w-6 h-6 text-white" />
-                  </div>
-                </div>
-                <h4 className="text-xl font-bold mb-3">
-                  100% Mobile Service
-                </h4>
-                <p className="text-sm text-primary-foreground/90 max-w-2xl mx-auto mb-6">
-                  We are 100% mobile to anywhere in the Bay Area as long as you have water and power accessible within 100 feet.
-                </p>
-                <div className="flex flex-col sm:flex-row gap-3 justify-center">
-                  <button
-                    onClick={handleCall}
-                    className="bg-white text-primary px-6 py-2 rounded-md font-medium hover:bg-white/90 transition-colors flex items-center justify-center space-x-2 text-sm"
-                  >
-                    <Phone className="w-4 h-4" />
-                    <span>Call (408) 529-7443</span>
-                  </button>
-                  <button
-                    onClick={handleText}
-                    className="bg-white/20 border border-white/30 text-white px-6 py-2 rounded-md font-medium hover:bg-white/30 transition-colors flex items-center justify-center space-x-2 text-sm"
-                  >
-                    <MessageCircle className="w-4 h-4" />
-                    <span>Text to Book</span>
-                  </button>
-                </div>
+            <Reveal className="mt-10 text-center">
+              <a href={site.googleUrl} target="_blank" rel="noopener noreferrer" className="link-arrow">
+                Read every review on Google
+                <ArrowUpRight size={15} />
+              </a>
+            </Reveal>
+          </div>
+        </section>
+
+        {/* ── Service area ── */}
+        <section className="section border-t border-border" id="service-area">
+          <div className="container-site grid grid-cols-1 items-center gap-12 lg:grid-cols-2 lg:gap-20">
+            <div>
+              <SectionHeading eyebrow="Service area" title="We come to you.">
+                Serving San Jose and the surrounding Bay Area. Don’t see your city? Text us and
+                we’ll let you know.
+              </SectionHeading>
+              <Reveal>
+                <ul className="mt-10 grid grid-cols-2 gap-x-6 border-t border-border sm:grid-cols-3">
+                  {serviceAreas.map((area) => (
+                    <li
+                      key={area}
+                      className="flex items-center gap-2.5 border-b border-border py-3.5 text-sm text-foreground/90"
+                    >
+                      <MapPin size={13} className="shrink-0 text-primary" />
+                      {area}
+                    </li>
+                  ))}
+                </ul>
+              </Reveal>
+            </div>
+
+            <Reveal>
+              <div className="relative aspect-[4/3] overflow-hidden rounded-[3px] border border-border lg:aspect-square">
+                <iframe
+                  title="Service area map"
+                  src="https://www.openstreetmap.org/export/embed.html?bbox=-122.40%2C36.95%2C-121.40%2C37.60&layer=mapnik&marker=37.2155%2C-121.8683"
+                  className="pointer-events-none h-full w-full"
+                  style={{ filter: 'grayscale(100%) invert(90%) contrast(1.05) brightness(0.9)' }}
+                  loading="lazy"
+                />
+              </div>
+            </Reveal>
+          </div>
+        </section>
+
+        {/* ── FAQ ── */}
+        <section className="section border-t border-border bg-surface" id="faq">
+          <div className="container-site grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16">
+            <div className="lg:col-span-4">
+              <div className="lg:sticky lg:top-28">
+                <SectionHeading eyebrow="FAQ" title="Common questions.">
+                  Still unsure about something? Call or text and we’ll walk you through it.
+                </SectionHeading>
               </div>
             </div>
+            <Reveal className="lg:col-span-8">
+              <Faq items={faqs} />
+            </Reveal>
           </div>
-        </div>
-      </div>
+        </section>
 
-      {/* Call to Action Footer */}
-      <div className="bg-card border-t border-border text-foreground py-12">
-        <div className="max-w-4xl mx-auto text-center px-4 sm:px-6 lg:px-8">
-          <h2 className="text-2xl font-bold mb-4">
-            Ready to Bring Your Vehicle Back to Life?
-          </h2>
-          <p className="text-muted-foreground mb-6">
-            Send us a quick text or call (408) 529-7443 to book a detail today!
-          </p>
-          
-          <div className="flex flex-col sm:flex-row gap-3 justify-center items-center mb-8">
-            <button
-              onClick={handleCall}
-              className="bg-primary text-primary-foreground px-6 py-3 rounded-md font-medium hover:bg-primary/90 transition-colors flex items-center space-x-2"
-            >
-              <Phone className="w-4 h-4" />
-              <span>Call (408) 529-7443</span>
-            </button>
-            <button
-              onClick={handleText}
-              className="bg-secondary text-secondary-foreground px-6 py-3 rounded-md font-medium hover:bg-secondary/90 transition-colors flex items-center space-x-2"
-            >
-              <MessageCircle className="w-4 h-4" />
-              <span>Text Us</span>
-            </button>
-          </div>
-
-          <div className="border-t border-border pt-6">
-            <div className="flex justify-center items-center space-x-2 mb-2">
-              <Image 
-                src="/robinsons_mobile_detailing_logo.png" 
-                alt="Robinson's Mobile Detailing Logo" 
-                width={50} 
-                height={50} 
-              />
-              <span className="font-medium">Robinson's Mobile Detailing</span>
+        {/* ── Contact ── */}
+        <section className="section border-t border-border" id="contact">
+          <div className="container-site grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-16">
+            <div className="lg:col-span-5">
+              <SectionHeading eyebrow="Contact" title="Book your appointment today.">
+                Call us, or text your car’s year, make, and model with a photo, and we’ll get you a
+                quote and set up a time.
+              </SectionHeading>
             </div>
-            <p className="text-sm text-muted-foreground">
-              San Jose, CA • Bay Area
-            </p>
+
+            <Reveal className="lg:col-span-7">
+              <div className="panel p-6 sm:p-10 lg:p-12">
+                <p className="label">Call or text</p>
+                <a
+                  href={site.phoneHref}
+                  className="display mt-4 block text-[2.5rem] leading-none whitespace-nowrap transition-colors hover:text-primary sm:text-6xl lg:text-[clamp(3.5rem,6vw,5.5rem)]"
+                >
+                  {site.phoneDisplay}
+                </a>
+                <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+                  <a href={site.phoneHref} className="btn btn-primary sm:flex-1">
+                    <Phone size={15} />
+                    Call us
+                  </a>
+                  <a href={site.smsHref} className="btn btn-outline sm:flex-1">
+                    <MessageSquare size={15} />
+                    Text us
+                  </a>
+                </div>
+                <dl className="mt-10 grid grid-cols-1 gap-x-10 border-t border-border sm:grid-cols-2">
+                  <div className="flex items-start gap-4 border-b border-border py-5 sm:border-b-0 sm:pb-0">
+                    <MessageSquare size={18} className="mt-0.5 shrink-0 text-primary" />
+                    <div>
+                      <dt className="label">Text</dt>
+                      <dd className="mt-1.5 text-base text-foreground">
+                        Send a photo of your car for a quote
+                      </dd>
+                    </div>
+                  </div>
+                  <div className="flex items-start gap-4 pt-5">
+                    <MapPin size={18} className="mt-0.5 shrink-0 text-primary" />
+                    <div>
+                      <dt className="label">Based in</dt>
+                      <dd className="mt-1.5 text-base text-foreground">{site.address}</dd>
+                    </div>
+                  </div>
+                </dl>
+              </div>
+            </Reveal>
           </div>
-        </div>
-      </div>
+        </section>
+      </main>
+
+      <Footer />
     </div>
   );
 }

@@ -1,22 +1,39 @@
-import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Antonio, Instrument_Sans } from "next/font/google";
+import MobileActionBar from "./components/MobileActionBar";
 import "./globals.css";
 
-const inter = Inter({
-  variable: "--font-sans",
+const headline = Antonio({
+  variable: "--font-headline",
   subsets: ["latin"],
+  weight: ["500", "600", "700"],
+  display: "swap",
+});
+
+const body = Instrument_Sans({
+  variable: "--font-body",
+  subsets: ["latin"],
+  display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: "Robinson's Mobile Detailing - Professional Car Detailing Services",
-  description: "Professional mobile car detailing services in the Bay Area. Interior, exterior, and full detail packages. Call (408) 529-7443 to book your appointment today!",
+  title: {
+    default: "Robinson's Mobile Detailing | Mobile Car Detailing in San Jose & the Bay Area",
+    template: "%s | Robinson's Mobile Detailing",
+  },
+  description:
+    "Professional mobile car detailing in San Jose & the Bay Area. Interior, exterior, paint correction, and ceramic coating. We come to you. Call (408) 333-2639.",
   icons: {
     icon: [
-      { url: '/robinsons_mobile_detailing_logo.png', sizes: '32x32', type: 'image/png' },
-      { url: '/robinsons_mobile_detailing_logo.png', sizes: '16x16', type: 'image/png' },
+      { url: "/RMD%20logo.png", sizes: "32x32", type: "image/png" },
+      { url: "/RMD%20logo.png", sizes: "16x16", type: "image/png" },
     ],
-    apple: '/robinsons_mobile_detailing_logo.png',
+    apple: "/RMD%20logo.png",
   },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#0b0d11",
 };
 
 export default function RootLayout({
@@ -25,15 +42,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <head>
-        <link rel="icon" href="/robinsons_mobile_detailing_logo.png" />
-        <link rel="apple-touch-icon" href="/robinsons_mobile_detailing_logo.png" />
-      </head>
-      <body
-        className={`${inter.variable} antialiased`}
-      >
+    <html lang="en" className={`${headline.variable} ${body.variable}`}>
+      <body>
         {children}
+        <MobileActionBar />
       </body>
     </html>
   );

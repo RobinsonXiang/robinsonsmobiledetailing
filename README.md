@@ -18,6 +18,12 @@ Open [http://localhost:3000](http://localhost:3000) with your browser to see the
 
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 
+## Troubleshooting
+
+If `npm run dev` logs `localStorage.getItem is not a function` and the homepage returns **500**, your shell may be setting Node’s experimental `--localstorage-file` flag without a valid file path. That breaks Node’s `localStorage` shim and can crash Next.js during tooling startup.
+
+This repo’s `dev`, `build`, `start`, and `lint` scripts use `scripts/run-next.mjs`, which **spawns Next.js without `NODE_OPTIONS`** so a broken global `--localstorage-file` flag cannot affect the dev server. For a fully clean machine, still remove or fix that flag in your global environment (e.g. `~/.zshrc`, `~/.bashrc`, IDE terminal settings)—use a real file path or drop the flag.
+
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
 ## Learn More
