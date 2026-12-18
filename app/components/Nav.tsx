@@ -68,7 +68,7 @@ export default function Nav() {
           <Wordmark />
         </Link>
 
-        <nav className="hidden items-center gap-9 lg:flex" aria-label="Main">
+        <nav className="hidden items-center gap-5 lg:flex xl:gap-9" aria-label="Main">
           {navLinks.map((link) => {
             const active = pathname === link.href;
             return (
@@ -77,7 +77,7 @@ export default function Nav() {
                 href={link.href}
                 aria-current={active ? 'page' : undefined}
                 className={cn(
-                  'group relative py-2 text-xs font-semibold tracking-[0.16em] uppercase transition-colors',
+                  'group relative py-2 text-xs font-semibold tracking-[0.1em] whitespace-nowrap uppercase transition-colors xl:tracking-[0.16em]',
                   active ? 'text-foreground' : 'text-muted-foreground hover:text-foreground',
                 )}
               >
@@ -101,9 +101,17 @@ export default function Nav() {
             <MessageSquare size={15} className="text-primary" />
             Text us
           </a>
-          <a href={site.phoneHref} className="btn btn-primary btn-sm hidden sm:inline-flex">
+          <a
+            href={site.phoneHref}
+            aria-label={`Call ${site.phoneDisplay}`}
+            className="btn btn-primary btn-sm hidden sm:inline-flex"
+          >
             <Phone size={14} />
-            Call {site.phoneDisplay}
+            {/* The word is dropped between lg and xl, where the nav links need the room. */}
+            <span>
+              <span className="lg:max-xl:hidden">Call </span>
+              {site.phoneDisplay}
+            </span>
           </a>
           <button
             type="button"
